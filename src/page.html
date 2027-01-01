@@ -99,7 +99,7 @@ D.groups.forEach((g, i) => { const y = (1.58 - i*.085)*-K;
   const y = (1.18 + i*.17)*K, t = el("text", {x: 1720, y, "text-anchor": "end", fill: "#fff", "font-size": 92, "font-weight": 700}); t.textContent = b;
   const u = el("text", {x: 1720, y: y + 44, "text-anchor": "end", fill: "#9a9a9a", "font-size": 38}); u.textContent = c; });
 const SITE = "https://ggucommunity.github.io/IAMWhosWho/";
-document.getElementById("note").textContent = `Source: OpenAlex, ${D.years}. A paper is included when one of its authors is at a home institute of the seven teams and its title or abstract mentions integrated assessment (or, if OpenAlex has no abstract, its full text names the model). Everyone with 3 or more such papers at a home institute counts as a team member: ${D.M.length} people. The ring has room for ${D.shown} names, shared out by team size, so it draws the people with the most papers in this set (${Object.entries(D.per).map(([g, n]) => g + " " + n).join(", ")}). Being drawn or not says nothing about anyone's contribution, and everyone can be found with "Find a name". OpenAlex sometimes splits one person into two records or files a paper under the wrong person; corrections are welcome.` + (D.IX ? ` The IAM-index is an h-index counted over the papers in this map only, with OpenAlex citation counts: someone with an IAM-index of 10 has 10 papers here cited at least 10 times each. "Top n%" ranks it against the ${D.IX.pool} team members, with ties counted against the person.` : "");
+document.getElementById("note").textContent = `Source: OpenAlex, ${D.years}. A paper is included when one of its authors is at a home institute of the seven teams and its title or abstract mentions integrated assessment (or, if OpenAlex has no abstract, its full text names the model). Everyone with 3 or more such papers at a home institute counts as a team member: ${D.M.length} people. The ring has room for ${D.shown} names, shared out by team size, so it draws the people with the most papers in this set (${Object.entries(D.per).map(([g, n]) => g + " " + n).join(", ")}). Being drawn or not says nothing about anyone's contribution, and everyone can be found with "Find a name". OpenAlex sometimes splits one person into two records or files a paper under the wrong person; corrections are welcome.` + (D.IX ? ` The IAM-index is an h-index counted over IAM papers only, with OpenAlex citation counts: someone with an IAM-index of 10 has 10 IAM papers cited at least 10 times each. "Top n%" ranks it against all ${D.IX.pool.toLocaleString("en")} authors of IAM papers since 1990 (${D.IX.field}), with ties counted against the person.` : "");
 let cur = null;
 function clear() { cur = null; $("detail").hidden = true; svg.classList.remove("dim"); svg.querySelectorAll(".on,.me").forEach(e => e.classList.remove("on", "me"));
   info.textContent = "Tap a name to see that author's co-authors."; }
@@ -126,7 +126,7 @@ function detail(n) {
   $("co").innerHTML = cs.map(([a, k]) => `<li>${esc(D.A[a][0])}${D.A[a][1] ? `<span class="chip" style="color:${col[D.A[a][1]]}">${esc(D.A[a][1])}</span>` : ""} <small>${k} shared</small></li>`).join("");
   $("pa").innerHTML = ps.map(p => `<li><small>${esc(p[1])}</small> <a href="https://openalex.org/${esc(p[2])}" target="_blank" rel="noopener">${esc(p[0])}</a></li>`).join("");
   const ix = D.IX && D.IX.rank[n.ai], top = ix && ix[1] <= 50;
-  $("dix").textContent = ix ? `IAM-index ${ix[0]}${top ? `: top ${ix[1]}% of the ${D.IX.pool} members of the seven teams` : ""}.` : "";
+  $("dix").textContent = ix ? `IAM-index ${ix[0]}${top ? `: top ${ix[1]}% of ${D.IX.pool.toLocaleString("en")} IAM authors` : ""}.` : "";
   post = (top ? `IAM TOP ${ix[1]}% of IAM RESEARCH. ` : "") + `I'm in IAM Who's Who: ${N} integrated assessment papers with ${M} co-authors, ${D.years}, in a map of co-authorship across seven IAM modelling teams (GCAM, IMAGE, MESSAGE, REMIND, WITCH, COFFEE, AIM). ${SITE} #IAMWhosWho`;
   $("post").textContent = post; $("copied").textContent = "";
   $("tw").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(post);
@@ -156,7 +156,7 @@ function card(n, N, M, hl, ix) {
   x.fillStyle = "#fff"; x.font = `800 88px ${F}`; x.fillText(String(N), 60, 298); x.fillText(String(M), 60, 436);
   x.fillStyle = "#c8c8c8"; x.font = `500 28px ${F}`; x.fillText("integrated assessment papers", 62, 334); x.fillText("co-authors", 62, 472);
   x.fillStyle = "#8a8a8a"; x.font = `400 22px ${F}`;
-  if (ix) { x.fillText(`IAM-index ${ix[0]}: h-index over papers in this map`, 60, 530); x.fillText(`ranked among ${D.IX.pool} team members`, 60, 558); }
+  if (ix) { x.fillText(`IAM-index ${ix[0]}: h-index over IAM papers since 1990`, 60, 530); x.fillText(`among ${D.IX.pool.toLocaleString("en")} IAM authors`, 60, 558); }
   x.fillText(`${D.years} · OpenAlex`, 60, 586); x.fillStyle = "#a9c4e8"; x.fillText(SITE.replace("https://", "").replace(/\/$/, ""), 60, 614);
   return c.toDataURL("image/png");
 }

@@ -59,9 +59,9 @@ institute and a shared co-author are treated as one person, and a name OpenAlex 
 is shown in the Latin form printed most often on the papers. `src/chart.py` also writes the map page
 (`docs/index.html`, served by GitHub Pages).
 
-The share card's IAM-index is an h-index counted over the papers in this map only, with OpenAlex citation
-counts (`cited_by_count`). "IAM TOP n%" ranks it against the team members, rounded up with ties counted
-against the person, and appears only for n of 50 or less.
+The share card's IAM-index will be an h-index over the IAM papers of the whole field since 1990 (OpenAlex citation
+counts), with "IAM TOP n%" ranked against every author of those papers; it is shown only once the whole field
+has been fetched (`data/field.json`).
 
 ## Limits
 

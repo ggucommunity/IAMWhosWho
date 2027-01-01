@@ -93,16 +93,16 @@ for w in sorted(works.values(), key=lambda w: (-(w.get("publication_year") or 0)
         row.append(aix[i])
     P.append([w.get("title") or "", w.get("publication_year"), w["id"].rsplit("/", 1)[-1], row, CIT.get(w["id"], w.get("cited_by_count"))])
 for n in web["nodes"]: n["ai"] = aix.get(n["id"])
-# IAM-index: an h-index over the papers in this map only (OpenAlex citation counts). n = share of everyone who
-# is a team member (404 people) with an index at least as high, rounded up (ties count against the person).
-if all(p[4] is not None for p in P):
-    byA = collections.defaultdict(list)
-    for p in P:
-        for i in p[3]: byA[i].append(p[4])
-    def hidx(c): c = sorted(c, reverse=True); return sum(1 for k, x in enumerate(c) if x >= k + 1)
-    mh = {aix[a]: hidx(byA[aix[a]]) for a in member if a in aix}; Hs = sorted(mh.values())
+# IAM-index: an h-index over the papers of the whole IAM field (data/field.json, built by the field fetch:
+# {"n_authors": N, "h": {author_id: h}}). Top n% = share of all N field authors with an index at least as high
+# (ties count against the person), rounded up: one decimal below 10%. Left out until the whole field is in.
+if os.path.exists("data/field.json"):
+    F = json.load(open("data/field.json")); fh = F["h"]; Hs = sorted(fh.values()); NA = F["n_authors"]
     import bisect
-    web["IX"] = {"pool": len(Hs), "rank": {i: [h, math.ceil(100*(len(Hs) - bisect.bisect_left(Hs, h))/len(Hs))] for i, h in mh.items()}}
+    def top(h):
+        share = 100*(NA - bisect.bisect_left(Hs, h))/NA
+        return math.ceil(share*10)/10 if share < 10 else math.ceil(share)
+    web["IX"] = {"pool": NA, "field": F.get("definition", ""), "rank": {aix[a]: [fh.get(a, 0), top(fh.get(a, 0))] for a in member if a in aix}}
 web["M"] = sorted([[name[a], g, cnt[a][g], aix.get(a), a in shown] for a, g in member.items()], key=lambda m: m[0])
 web["A"], web["P"], web["years"] = A, P, json.load(open("config.json"))["years"].replace("-", "–")
 html = open(os.path.join(os.path.dirname(__file__), "page.html")).read().replace("/*DATA*/null", json.dumps(web, ensure_ascii=False).replace("</", "<\\/"))
