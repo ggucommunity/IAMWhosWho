@@ -1,0 +1,13 @@
+{
+  "years": "2016-2026",
+  "integrated_assessment_terms": "\"integrated assessment\" OR \"IAM\" OR \"IAMs\"",
+  "groups": {
+    "GCAM":    {"affiliation": "\"Joint Global Change Research Institute\" OR \"Pacific Northwest National Laboratory\"", "model_fulltext": "\"GCAM\""},
+    "IMAGE":   {"affiliation": "\"PBL Netherlands Environmental Assessment Agency\" OR \"Planbureau voor de Leefomgeving\"", "model_fulltext": "\"IMAGE 3\" OR \"IMAGE model\" OR \"IMAGE/TIMER\""},
+    "MESSAGE": {"affiliation": "\"International Institute for Applied Systems Analysis\" OR \"IIASA\"", "model_fulltext": "\"MESSAGEix\" OR \"MESSAGE-GLOBIOM\""},
+    "REMIND":  {"affiliation": "\"Potsdam Institute for Climate Impact Research\"", "model_fulltext": "\"REMIND-MAgPIE\" OR \"REMIND model\""},
+    "WITCH":   {"affiliation": "\"Euro-Mediterranean Center on Climate Change\" OR \"European Institute on Economics and the Environment\" OR \"Fondazione Eni Enrico Mattei\" OR \"CMCC\"", "model_fulltext": "\"WITCH model\" OR \"WITCH-GLOBIOM\""},
+    "COFFEE":  {"affiliation": "\"Federal University of Rio de Janeiro\" OR \"Universidade Federal do Rio de Janeiro\" OR \"COPPE\"", "model_fulltext": "\"COFFEE-TEA\" OR \"COFFEE model\""},
+    "AIM":     {"affiliation": "\"National Institute for Environmental Studies\" OR \"Kyoto University\"", "model_fulltext": "\"AIM/CGE\" OR \"AIM/Hub\" OR \"AIM/Enduse\""}
+  }
+}
