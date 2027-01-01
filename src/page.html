@@ -25,6 +25,16 @@ svg{cursor:pointer;-webkit-tap-highlight-color:transparent;background:#0b0c10}
 .dim .n.on{opacity:1}
 .dim .n.me text{fill:#fff;font-weight:700}
 p{color:#a8a8a8;margin:10px 0;font-size:15px}
+#detail{border-top:1px solid #2a2d36;margin-top:18px;padding-top:6px}
+#detail[hidden]{display:none}
+h2{font-size:22px;line-height:1.2;margin:10px 0 4px}h3{font-size:17px;margin:18px 0 6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 28px}
+ol,ul{margin:0;padding-inline-start:1.4em;font-size:15px}li{margin:3px 0}
+li small{color:#9a9a9a}a{color:#a9c4e8}
+.chip{display:inline-block;font-size:12px;font-weight:700;margin-inline-start:6px}
+#card{width:100%;max-width:600px;height:auto;display:block;border-radius:8px;margin:10px 0}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.share a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #3a3d48;background:#1a1c23;text-decoration:none;color:#e6e6e6}
+#post{font-size:15px;color:#c8c8c8;margin:8px 0}
 </style></head><body><main>
 <h1>IAMWhosWho</h1>
 <div class="bar">
@@ -35,6 +45,15 @@ p{color:#a8a8a8;margin:10px 0;font-size:15px}
 </div>
 <div id="wrap"><svg id="c" viewBox="-1750 -1650 3500 3300" role="img" aria-label="Circular co-authorship chart of seven IAM teams"></svg></div>
 <p id="note"></p>
+<section id="detail" hidden>
+  <h2 id="dname"></h2><p id="dsum"></p>
+  <h3>Share</h3>
+  <img id="card" alt="Share card">
+  <p id="post"></p>
+  <div class="share"><button id="copy">Copy post text</button><a id="tw" target="_blank" rel="noopener">Post on X</a><a id="li" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/">Open LinkedIn</a><span id="copied"></span></div>
+  <p>To post the card, press and hold it (or right-click) and save or copy the image, then attach it to your post. Counts cover only the integrated assessment papers in this map, not whole careers.</p>
+  <div class="cols"><div><h3 id="hco"></h3><ol id="co"></ol></div><div><h3 id="hpa"></h3><ol id="pa"></ol></div></div>
+</section>
 </main>
 <script>
 {
@@ -79,7 +98,7 @@ D.groups.forEach((g, i) => { const y = (1.58 - i*.085)*-K;
   const u = el("text", {x: 1720, y: y + 44, "text-anchor": "end", fill: "#9a9a9a", "font-size": 38}); u.textContent = c; });
 document.getElementById("note").textContent = `First version with the abstract rule: ${D.papers.toLocaleString("en")} papers and ${D.authors} authors; broader home institutes still to come. The ring shows ${D.shown} of the ${D.authors} authors, shared out by group size (${Object.entries(D.per).map(([g, n]) => g + " " + n).join(", ")}); in each group, those with the most papers at the home institute. Links are drawn for 2 or more shared papers, and all of a selected author's links.`;
 let cur = null;
-function clear() { cur = null; svg.classList.remove("dim"); svg.querySelectorAll(".on,.me").forEach(e => e.classList.remove("on", "me"));
+function clear() { cur = null; $("detail").hidden = true; svg.classList.remove("dim"); svg.querySelectorAll(".on,.me").forEach(e => e.classList.remove("on", "me"));
   info.textContent = "Tap a name to see that author's co-authors."; }
 function pick(id) {
   if (cur === id) return clear();
@@ -88,7 +107,49 @@ function pick(id) {
   let within = 0, across = 0;
   for (const [p, o] of byNode[id] || []) { p.classList.add("on"); nEl[o].classList.add("on"); node[o].group === n.group ? within++ : across++; }
   info.textContent = `${n.name} (${n.group}, ${n.papers} papers): ${within} co-authors in ${n.group}, ${across} in other groups shown.`;
+  detail(n);
 }
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const $ = i => document.getElementById(i);
+let post = "";
+function detail(n) {
+  const ps = D.P.filter(p => p[3].includes(n.ai)), co = new Map();
+  for (const p of ps) for (const a of p[3]) if (a !== n.ai) co.set(a, (co.get(a) || 0) + 1);
+  const cs = [...co].sort((x, y) => y[1] - x[1] || D.A[x[0]][0].localeCompare(D.A[y[0]][0]));
+  const N = ps.length, M = cs.length;
+  $("dname").textContent = n.name;
+  $("dsum").textContent = `${n.group} · ${N} papers and ${M} co-authors in this map (${D.years})`;
+  $("hco").textContent = `Co-authors (${M})`; $("hpa").textContent = `Papers (${N})`;
+  $("co").innerHTML = cs.map(([a, k]) => `<li>${esc(D.A[a][0])}${D.A[a][1] ? `<span class="chip" style="color:${col[D.A[a][1]]}">${esc(D.A[a][1])}</span>` : ""} <small>${k} shared</small></li>`).join("");
+  $("pa").innerHTML = ps.map(p => `<li><small>${esc(p[1])}</small> <a href="https://openalex.org/${esc(p[2])}" target="_blank" rel="noopener">${esc(p[0])}</a></li>`).join("");
+  post = `I'm in IAM Who's Who: ${N} integrated assessment papers with ${M} co-authors, ${D.years}, in a map of co-authorship across seven IAM modelling teams (GCAM, IMAGE, MESSAGE, REMIND, WITCH, COFFEE, AIM). #IAMWhosWho`;
+  $("post").textContent = post; $("copied").textContent = "";
+  $("tw").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(post);
+  $("card").src = card(n, N, M); $("detail").hidden = false;
+}
+function card(n, N, M) {
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630; const x = c.getContext("2d");
+  x.fillStyle = "#0b0c10"; x.fillRect(0, 0, 1200, 630);
+  const R = 240, cx = 925, cy = 315, pt = (d, r) => [cx + r*Math.cos(d*Math.PI/180), cy - r*Math.sin(d*Math.PI/180)];
+  for (const g of D.groups) { x.strokeStyle = g.col; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, R, -g.e*Math.PI/180, -g.s*Math.PI/180); x.stroke(); }
+  x.globalAlpha = .035; x.strokeStyle = "#a9c4e8"; x.lineWidth = 1;
+  for (const [a, b, w] of D.edges) if (w >= 2) { const p = node[a], q = node[b]; x.beginPath(); x.moveTo(...pt(p.deg, R*.97)); x.quadraticCurveTo(cx, cy, ...pt(q.deg, R*.97)); x.stroke(); }
+  x.globalAlpha = .9;
+  for (const [p, o] of byNode[n.id] || []) { const q = node[o]; x.strokeStyle = q.group === n.group ? col[n.group] : "#cfe0f5"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(...pt(n.deg, R*.97)); x.quadraticCurveTo(cx, cy, ...pt(q.deg, R*.97)); x.stroke(); }
+  x.globalAlpha = 1;
+  for (const m of D.nodes) { x.fillStyle = m.id === n.id ? "#fff" : col[m.group]; x.beginPath(); x.arc(...pt(m.deg, R*1.04), m.id === n.id ? 7 : 2.5, 0, 7); x.fill(); }
+  const F = "system-ui, -apple-system, Segoe UI, sans-serif";
+  x.fillStyle = "#9a9a9a"; x.font = `600 26px ${F}`; x.fillText("IAM Who's Who", 60, 90);
+  x.fillStyle = "#fff"; x.font = `700 52px ${F}`; let nm = n.name; while (x.measureText(nm).width > 560 && nm.length > 4) nm = nm.slice(0, -2) + "…"; x.fillText(nm, 60, 165);
+  x.fillStyle = col[n.group]; x.font = `700 30px ${F}`; x.fillText(n.group, 60, 212);
+  x.fillStyle = "#fff"; x.font = `800 88px ${F}`; x.fillText(String(N), 60, 318); x.fillText(String(M), 60, 470);
+  x.fillStyle = "#c8c8c8"; x.font = `500 28px ${F}`; x.fillText("integrated assessment papers", 62, 356); x.fillText("co-authors", 62, 508);
+  x.fillStyle = "#8a8a8a"; x.font = `400 22px ${F}`;
+  x.fillText(`${D.years} · seven IAM modelling teams · OpenAlex`, 60, 580);
+  return c.toDataURL("image/png");
+}
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(post); $("copied").textContent = "Copied"; } catch { $("copied").textContent = "Copy not allowed here: select the text above"; } });
 // a tap picks the name nearest the tap (names are only a few pixels apart on a phone); a tap away from the ring clears
 svg.addEventListener("click", ev => {
   const m = svg.getScreenCTM().inverse(), q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m);
