@@ -7,15 +7,19 @@ from matplotlib.patches import PathPatch, Wedge
 D = json.load(open("data/net.json")); member = D["member"]; name = D["name"]; cnt = D["cnt"]
 ORDER = ["GCAM", "IMAGE", "MESSAGE", "REMIND", "WITCH", "COFFEE", "AIM"]
 COL = {"GCAM": "#56B4E9", "IMAGE": "#009E73", "MESSAGE": "#E69F00", "REMIND": "#CC79A7", "WITCH": "#F0E442", "COFFEE": "#D55E00", "AIM": "#8C9EFF"}
-TOP = 30
+# TOTAL = authors shown around the circle (env IAM_TOTAL, default below), shared out in proportion to each
+# group's member count; within a group the authors with most papers at the home institute are shown.
+TOTAL = int(os.environ.get("IAM_TOTAL", "240"))
 deg = collections.Counter()
 for x, y, n in D["edges"]: deg[x] += n; deg[y] += n
-sel = {}
-for g in ORDER:
-    ms = sorted([a for a, gg in member.items() if gg == g], key=lambda a: (-cnt[a][g], -deg[a]))[:TOP]
-    sel[g] = sorted(ms, key=lambda a: name[a].split()[-1].lower())
+mem = {g: sorted([a for a, gg in member.items() if gg == g], key=lambda a: (-cnt[a][g], -deg[a])) for g in ORDER}
+TOTAL = min(TOTAL, len(member)); quota = {g: TOTAL*len(mem[g])/len(member) for g in ORDER}
+take = {g: int(quota[g]) for g in ORDER}
+for g in sorted(ORDER, key=lambda g: -(quota[g] - take[g]))[:TOTAL - sum(take.values())]: take[g] += 1
+sel = {g: sorted(mem[g][:take[g]], key=lambda a: name[a].split()[-1].lower()) for g in ORDER}
 shown = {a for g in ORDER for a in sel[g]}
 gap = 0.06; tot = sum(len(sel[g]) for g in ORDER); span = 2*math.pi - gap*len(ORDER)
+FS = round(min(24, 0.85*1075*span/tot), 1)  # label size in page units (1000 = circle radius)
 pos, ang, a0 = {}, {}, math.pi/2
 arcs = {}
 for g in ORDER:
@@ -51,7 +55,7 @@ for a in shown:
     g = member[a]; t = ang[a]; p = pos[a]*1.04
     ax.scatter(*p, s=3+9*min(cnt[a][g], 40)/40, c=COL[g], zorder=4, linewidths=0)
     d = math.degrees(t) % 360  # one direction all the way round: text runs outward, upside down on the left
-    ax.text(*(pos[a]*1.075), short(name[a]), rotation=d, rotation_mode="anchor", ha="left", va="center", fontsize=3.6, color="#c8c8c8", zorder=5)
+    ax.text(*(pos[a]*1.075), short(name[a]), rotation=d, rotation_mode="anchor", ha="left", va="center", fontsize=3.6*FS/24, color="#c8c8c8", zorder=5)
 for i, g in enumerate(ORDER):
     y = 1.58 - i*0.085
     ax.text(1.66, y, g, ha="right", va="center", fontsize=7, color=COL[g], fontweight="bold")
@@ -63,14 +67,14 @@ for i, (big, cap) in enumerate(stats):
     y = -1.18 - i*0.17
     ax.text(1.72, y, big, ha="right", va="bottom", fontsize=13, color="white", fontweight="bold")
     ax.text(1.72, y-0.005, cap, ha="right", va="top", fontsize=5.5, color="#9a9a9a")
-ax.text(-1.72, -1.6, f"Source: OpenAlex. Dots: top {TOP} authors per group by papers at the group's home institute; links with ≥2 shared papers.", fontsize=4.2, color="#8a8a8a", ha="left")
+ax.text(-1.72, -1.6, f"Source: OpenAlex. Dots: {tot} of {len(member)} authors, shared by group size; in each group those with most papers at the home institute. Links with ≥2 shared papers.", fontsize=4.2, color="#8a8a8a", ha="left")
 os.makedirs("output", exist_ok=True); fig.savefig("output/iam_coauthorship.pdf", facecolor=fig.get_facecolor()); fig.savefig("output/iam_coauthorship.png", dpi=400, facecolor=fig.get_facecolor())
 # interactive page: same layout, drawn as SVG in the browser
 web = {"nodes": [{"id": a, "x": round(float(pos[a][0]), 4), "y": round(float(pos[a][1]), 4), "deg": round(math.degrees(ang[a]) % 360, 2),
                   "label": short(name[a]), "name": name[a], "group": member[a], "papers": cnt[a][member[a]]} for g in ORDER for a in sel[g]],
        "edges": [[x, y, n] for x, y, n in D["edges"] if x in shown and y in shown],
        "groups": [{"g": g, "col": COL[g], "s": round(math.degrees(arcs[g][0]), 2), "e": round(math.degrees(arcs[g][1]), 2)} for g in ORDER],
-       "papers": D["papers"], "authors": len(member), "top": TOP}
+       "papers": D["papers"], "authors": len(member), "shown": tot, "fs": FS, "per": {g: len(sel[g]) for g in ORDER}}
 html = open(os.path.join(os.path.dirname(__file__), "page.html")).read().replace("/*DATA*/null", json.dumps(web, ensure_ascii=False).replace("</", "<\\/"))
 open("output/iam_coauthorship.html", "w").write(html)
 print("shown", len(shown), "edges drawn", len(E), "cross drawn", sum(1 for x,y,n in E if member[x]!=member[y]))

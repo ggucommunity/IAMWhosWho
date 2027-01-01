@@ -18,7 +18,7 @@ button:focus-visible,.n:focus-visible{outline:2px solid #a9c4e8;outline-offset:2
 svg{display:block;width:100%;height:auto}
 svg{cursor:pointer;-webkit-tap-highlight-color:transparent;background:#0b0c10}
 .n,.e{pointer-events:none}
-.n text{fill:#c8c8c8;font-size:24px;dominant-baseline:central}
+.n text{fill:#c8c8c8;dominant-baseline:central}
 .dim .e{opacity:.04!important}
 .dim .n{opacity:.18}
 .dim .e.on{opacity:.9!important}
@@ -34,7 +34,7 @@ p{color:#a8a8a8;margin:10px 0;font-size:15px}
   <span id="info">Tap a name to see that author's co-authors.</span>
 </div>
 <div id="wrap"><svg id="c" viewBox="-1750 -1650 3500 3300" role="img" aria-label="Circular co-authorship chart of seven IAM teams"></svg></div>
-<p>First version with the abstract rule: 1,227 papers and 402 authors. Broader home institutes still to come. Dots: top 30 authors per group; links drawn for 2 or more shared papers, and all of a selected author's links.</p>
+<p id="note"></p>
 </main>
 <script>
 {
@@ -64,7 +64,7 @@ for (const n of D.nodes) {
   const g = el("g", {class: "n", tabindex: 0, role: "button", "aria-label": n.name}, gN);
   const [dx, dy] = P(n.x*1.04, n.y*1.04), [tx, ty] = P(n.x*1.075, n.y*1.075);
   el("circle", {cx: dx, cy: dy, r: 6+8*Math.min(n.papers, 40)/40, fill: col[n.group]}, g);
-  const t = el("text", {x: tx, y: ty, transform: `rotate(${-n.deg} ${tx} ${ty})`}, g); t.textContent = n.label;
+  const t = el("text", {x: tx, y: ty, "font-size": D.fs, transform: `rotate(${-n.deg} ${tx} ${ty})`}, g); t.textContent = n.label;
   g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(n.id); } });
   nEl[n.id] = g;
 }
@@ -76,6 +76,7 @@ D.groups.forEach((g, i) => { const y = (1.58 - i*.085)*-K;
 [[D.papers.toLocaleString("en"), "papers analysed"], ["2016–2026", "time frame"], [String(D.authors), "authors in 7 groups"]].forEach(([b, c], i) => {
   const y = (1.18 + i*.17)*K, t = el("text", {x: 1720, y, "text-anchor": "end", fill: "#fff", "font-size": 92, "font-weight": 700}); t.textContent = b;
   const u = el("text", {x: 1720, y: y + 44, "text-anchor": "end", fill: "#9a9a9a", "font-size": 38}); u.textContent = c; });
+document.getElementById("note").textContent = `First version with the abstract rule: ${D.papers.toLocaleString("en")} papers and ${D.authors} authors; broader home institutes still to come. The ring shows ${D.shown} of the ${D.authors} authors, shared out by group size (${Object.entries(D.per).map(([g, n]) => g + " " + n).join(", ")}); in each group, those with the most papers at the home institute. Links are drawn for 2 or more shared papers, and all of a selected author's links.`;
 let cur = null;
 function clear() { cur = null; svg.classList.remove("dim"); svg.querySelectorAll(".on,.me").forEach(e => e.classList.remove("on", "me"));
   info.textContent = "Tap a name to see that author's co-authors."; }
