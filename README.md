@@ -47,8 +47,10 @@ for the model name alone is not usable: "IMAGE" and "COFFEE" match thousands of 
 
 ## Which authors belong to a team
 
-An author belongs to a team with at least 3 counted works at that team's home institute; an author who
-qualifies for two teams goes to the one with more works. The chart shows the 30 most active authors per
+qualifies for two teams goes to the one with more works. The chart shows a set total of authors around the
+ring (`IAM_TOTAL`, default 240: the largest total whose names stay near full size and do not collide), shared
+out in proportion to each team's member count; within a team, those with the most works at the home institute
+are shown. Links need at least 2 shared works; the numbers cover all authors.
 team, those with the most works at the home institute. Links need at least 2 shared works; the numbers cover all authors.
 
 ## Limits
