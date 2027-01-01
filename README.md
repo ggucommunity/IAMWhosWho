@@ -62,4 +62,4 @@ are shown. Links need at least 2 shared works; the numbers cover all authors.
 
 ## Licence
 
-Educational Community License, Version 2.0 (ECL-2.0). Copyright (c) 2027 KAIST IAM Group. See `LICENSE`.
+Educational Community License, Version 2.0 (ECL-2.0). Copyright (c) 2027 GGUC Community. See `LICENSE`.
