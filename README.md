@@ -2,6 +2,8 @@
 
 Co-authorship among seven integrated assessment modelling teams.
 
+Map: https://ggucommunity.github.io/IAMWhosWho/ (tap a name for that person's papers, co-authors and a share card; every member can be found with "Find a name").
+
 A circular co-authorship chart of seven integrated assessment model (IAM) teams, built from OpenAlex, 2016-2026:
 GCAM, IMAGE, MESSAGE, REMIND, WITCH, COFFEE and AIM. Each arc is one team, each dot an author; links
 inside an arc are within-team co-authorships, links through the centre are across-team co-authorships.
@@ -12,7 +14,7 @@ inside an arc are within-team co-authorships, links through the centre are acros
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/fetch.py      # OpenAlex -> data/works_final.json (about 20 requests)
 .venv/bin/python src/analyse.py    # author assignment and links -> data/net.json
-.venv/bin/python src/chart.py      # output/iam_coauthorship.pdf and .png
+.venv/bin/python src/chart.py      # output/iam_coauthorship.pdf, .png and .html (copy the .html to docs/index.html)
 ```
 
 Without an API key OpenAlex shares a small free daily budget per IP address; `MAX_REQUESTS` caps the
@@ -51,6 +53,11 @@ qualifies for two teams goes to the one with more works. The chart shows a set t
 ring (`IAM_TOTAL`, default 240: the largest total whose names stay near full size and do not collide), shared
 out in proportion to each team's member count; within a team, those with the most works at the home institute
 are shown. Links need at least 2 shared works; the numbers cover all authors.
+
+Two clean-ups, both settled by the data: two OpenAlex records with the same full name, the same home
+institute and a shared co-author are treated as one person, and a name OpenAlex shows in a non-Latin script
+is shown in the Latin form printed most often on the papers. `src/chart.py` also writes the map page
+(`docs/index.html`, served by GitHub Pages).
 
 ## Limits
 
