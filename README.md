@@ -1,4 +1,6 @@
-# Co-authorship among seven integrated assessment modelling teams
+# IAMWhosWho
+
+Co-authorship among seven integrated assessment modelling teams.
 
 A circular co-authorship chart of seven integrated assessment model (IAM) teams, built from OpenAlex, 2016-2026:
 GCAM, IMAGE, MESSAGE, REMIND, WITCH, COFFEE and AIM. Each arc is one team, each dot an author; links
