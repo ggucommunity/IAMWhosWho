@@ -100,7 +100,7 @@ if os.path.exists("data/field.json"):
     F = json.load(open("data/field.json")); fh = F["h"]; Hs = sorted(fh.values()); NA = F["n_authors"]
     import bisect
     def top(h):
-        share = 100*(NA - bisect.bisect_left(Hs, h))/NA
+        share = 100*(len(Hs) - bisect.bisect_left(Hs, h))/NA  # authors absent from fh have index 0
         return math.ceil(share*10)/10 if share < 10 else math.ceil(share)
     web["IX"] = {"pool": NA, "field": F.get("definition", ""), "rank": {aix[a]: [fh.get(a, 0), top(fh.get(a, 0))] for a in member if a in aix}}
 web["M"] = sorted([[name[a], g, cnt[a][g], aix.get(a), a in shown] for a, g in member.items()], key=lambda m: m[0])
