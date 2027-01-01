@@ -59,3 +59,7 @@ are shown. Links need at least 2 shared works; the numbers cover all authors.
 - OpenAlex can split one person into several author records, or merge two people; no merging is done here.
 - Full text is available for only part of the works in OpenAlex.
 - Most across-team links come from multi-model papers with authors from four or more teams (about 80%).
+
+## Licence
+
+Educational Community License, Version 2.0 (ECL-2.0). Copyright (c) 2027 KAIST IAM Group. See `LICENSE`.
