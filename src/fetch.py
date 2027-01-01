@@ -9,7 +9,7 @@ import json, os, sys, time, requests
 API = "https://api.openalex.org/works"
 MAX_REQUESTS = int(os.environ.get("MAX_REQUESTS", "60"))
 calls = 0
-def get(filt, select="id,title,publication_year,authorships"):
+def get(filt, select="id,title,publication_year,cited_by_count,authorships"):
     global calls
     out, page = [], 1
     while True:

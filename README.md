@@ -59,6 +59,10 @@ institute and a shared co-author are treated as one person, and a name OpenAlex 
 is shown in the Latin form printed most often on the papers. `src/chart.py` also writes the map page
 (`docs/index.html`, served by GitHub Pages).
 
+The share card's IAM-index is an h-index counted over the papers in this map only, with OpenAlex citation
+counts (`cited_by_count`). "IAM TOP n%" ranks it against the team members, rounded up with ties counted
+against the person, and appears only for n of 50 or less.
+
 ## Limits
 
 - Affiliation strings stand in for team membership: large institutes (for example UFRJ, Kyoto University,
