@@ -39,13 +39,19 @@ for x, y, n in sorted(E, key=lambda e: e[2]):
 for g in ORDER:
     s, e = arcs[g]
     ax.add_patch(Wedge((0, 0), 1.0, math.degrees(s), math.degrees(e), width=0.025, fc=COL[g], ec="none", zorder=3))
-sur = collections.Counter(name[a].split()[-1] for a in shown)
+PART = {"van", "von", "der", "den", "de", "da", "di", "del", "dos", "das", "le", "la"}
+def short(full):
+    """First initial, then surname (with particles such as van, de): 'J. Edmonds', 'H. van Soest'."""
+    p = full.replace(",", " ").split()
+    if len(p) < 2: return full
+    i = len(p) - 1
+    while i > 1 and p[i-1].lower() in PART: i -= 1
+    return f"{p[0][0]}. {' '.join(p[i:])}"
 for a in shown:
     g = member[a]; t = ang[a]; p = pos[a]*1.04
     ax.scatter(*p, s=3+9*min(cnt[a][g], 40)/40, c=COL[g], zorder=4, linewidths=0)
-    parts = name[a].split(); lab = parts[-1] if sur[parts[-1]] == 1 else f"{parts[0][0]}. {parts[-1]}"
-    d = math.degrees(t) % 360; flip = 90 < d < 270
-    ax.text(*(pos[a]*1.075), lab, rotation=d+180 if flip else d, rotation_mode="anchor", ha="right" if flip else "left", va="center", fontsize=3.6, color="#c8c8c8", zorder=5)
+    d = math.degrees(t) % 360  # one direction all the way round: text runs outward, upside down on the left
+    ax.text(*(pos[a]*1.075), short(name[a]), rotation=d, rotation_mode="anchor", ha="left", va="center", fontsize=3.6, color="#c8c8c8", zorder=5)
 for i, g in enumerate(ORDER):
     y = 1.58 - i*0.085
     ax.text(1.66, y, g, ha="right", va="center", fontsize=7, color=COL[g], fontweight="bold")
@@ -59,4 +65,12 @@ for i, (big, cap) in enumerate(stats):
     ax.text(1.72, y-0.005, cap, ha="right", va="top", fontsize=5.5, color="#9a9a9a")
 ax.text(-1.72, -1.6, f"Source: OpenAlex. Dots: top {TOP} authors per group by papers at the group's home institute; links with ≥2 shared papers.", fontsize=4.2, color="#8a8a8a", ha="left")
 os.makedirs("output", exist_ok=True); fig.savefig("output/iam_coauthorship.pdf", facecolor=fig.get_facecolor()); fig.savefig("output/iam_coauthorship.png", dpi=400, facecolor=fig.get_facecolor())
+# interactive page: same layout, drawn as SVG in the browser
+web = {"nodes": [{"id": a, "x": round(float(pos[a][0]), 4), "y": round(float(pos[a][1]), 4), "deg": round(math.degrees(ang[a]) % 360, 2),
+                  "label": short(name[a]), "name": name[a], "group": member[a], "papers": cnt[a][member[a]]} for g in ORDER for a in sel[g]],
+       "edges": [[x, y, n] for x, y, n in D["edges"] if x in shown and y in shown],
+       "groups": [{"g": g, "col": COL[g], "s": round(math.degrees(arcs[g][0]), 2), "e": round(math.degrees(arcs[g][1]), 2)} for g in ORDER],
+       "papers": D["papers"], "authors": len(member), "top": TOP}
+html = open(os.path.join(os.path.dirname(__file__), "page.html")).read().replace("/*DATA*/null", json.dumps(web, ensure_ascii=False).replace("</", "<\\/"))
+open("output/iam_coauthorship.html", "w").write(html)
 print("shown", len(shown), "edges drawn", len(E), "cross drawn", sum(1 for x,y,n in E if member[x]!=member[y]))

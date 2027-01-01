@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAM co-authorship map, draft</title>
+<meta name="claude:search" content="A dark circular co-authorship chart of seven integrated assessment modelling teams (GCAM, IMAGE, MESSAGE, REMIND, WITCH, COFFEE, AIM) built from OpenAlex papers, 2016-2026. Each arc is a team and each dot an author; curves show co-authorship within and across teams. Tap a name to highlight that author's co-authors and dim the rest; zoom buttons enlarge the chart.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0c10;color:#e6e6e6;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:clamp(22px,5vw,34px);line-height:1.1;margin:6px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid #3a3d48;background:#1a1c23;color:#e6e6e6;cursor:pointer}
+input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #3a3d48;background:#1a1c23;color:#e6e6e6;width:12em}
+button:focus-visible,.n:focus-visible{outline:2px solid #a9c4e8;outline-offset:2px}
+#info{flex:1 1 240px;font-size:15px;color:#c8c8c8}
+#wrap{overflow:auto;border-radius:6px;touch-action:pan-x pan-y pinch-zoom}
+svg{display:block;width:100%;height:auto}
+svg{cursor:pointer;-webkit-tap-highlight-color:transparent;background:#0b0c10}
+.n,.e{pointer-events:none}
+.n text{fill:#c8c8c8;font-size:24px;dominant-baseline:central}
+.dim .e{opacity:.04!important}
+.dim .n{opacity:.18}
+.dim .e.on{opacity:.9!important}
+.dim .n.on{opacity:1}
+.dim .n.me text{fill:#fff;font-weight:700}
+p{color:#a8a8a8;margin:10px 0;font-size:15px}
+</style></head><body><main>
+<h1>IAM co-authorship map, draft</h1>
+<div class="bar">
+  <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
+  <button id="clear">Clear highlight</button>
+  <input id="find" list="names" placeholder="Find a name" aria-label="Find a name" autocomplete="off"><datalist id="names"></datalist>
+  <span id="info">Tap a name to see that author's co-authors.</span>
+</div>
+<div id="wrap"><svg id="c" viewBox="-1750 -1650 3500 3300" role="img" aria-label="Circular co-authorship chart of seven IAM teams"></svg></div>
+<p>First version with the abstract rule: 1,227 papers and 402 authors. Broader home institutes still to come. Dots: top 30 authors per group; links drawn for 2 or more shared papers, and all of a selected author's links.</p>
+</main>
+<script>
+{
+const D = /*DATA*/null;
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("c"), info = document.getElementById("info"), wrap = document.getElementById("wrap");
+const K = 1000, P = (x, y) => [x*K, -y*K];
+const col = Object.fromEntries(D.groups.map(g => [g.g, g.col]));
+const node = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+const wmax = Math.max(...D.edges.filter(e => e[2] >= 2).map(e => e[2]));
+const gE = el("g", {}), gA = el("g", {}), gN = el("g", {});
+const byNode = {};
+for (const [x, y, w] of D.edges.slice().sort((a, b) => a[2] - b[2])) {
+  const a = node[x], b = node[y], same = a.group === b.group, pull = same ? 0.75 : 0.05;
+  const [x1, y1] = P(a.x*.97, a.y*.97), [x2, y2] = P(b.x*.97, b.y*.97), [cx, cy] = P((a.x+b.x)/2*pull, (a.y+b.y)/2*pull);
+  const f = Math.min(w, wmax)/wmax;
+  const p = el("path", {d: `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, fill: "none", class: "e",
+    stroke: same ? col[a.group] : "#a9c4e8", "stroke-width": same ? 2+9*f : 1.5+12*f, opacity: w >= 2 ? (same ? .25+.5*f : .18+.55*f) : 0}, gE);
+  (byNode[x] ||= []).push([p, y, w]); (byNode[y] ||= []).push([p, x, w]);
+}
+const arc = (s, e, r0, r1) => { const r = d => d*Math.PI/180, pt = (rr, d) => P(rr*Math.cos(r(d)), rr*Math.sin(r(d))), L = (e - s) > 180 ? 1 : 0;
+  const [a, b] = pt(r1, s), [c, d] = pt(r1, e), [f, g] = pt(r0, e), [h, i] = pt(r0, s);
+  return `M${a} ${b}A${r1*K} ${r1*K} 0 ${L} 0 ${c} ${d}L${f} ${g}A${r0*K} ${r0*K} 0 ${L} 1 ${h} ${i}Z`; };
+for (const g of D.groups) el("path", {d: arc(g.s, g.e, .975, 1), fill: g.col}, gA);
+const nEl = {};
+for (const n of D.nodes) {
+  const g = el("g", {class: "n", tabindex: 0, role: "button", "aria-label": n.name}, gN);
+  const [dx, dy] = P(n.x*1.04, n.y*1.04), [tx, ty] = P(n.x*1.075, n.y*1.075);
+  el("circle", {cx: dx, cy: dy, r: 6+8*Math.min(n.papers, 40)/40, fill: col[n.group]}, g);
+  const t = el("text", {x: tx, y: ty, transform: `rotate(${-n.deg} ${tx} ${ty})`}, g); t.textContent = n.label;
+  g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(n.id); } });
+  nEl[n.id] = g;
+}
+D.groups.forEach((g, i) => { const y = (1.58 - i*.085)*-K;
+  const t = el("text", {x: 1660, y, "text-anchor": "end", "dominant-baseline": "central", fill: g.col, "font-size": 50, "font-weight": 700}); t.textContent = g.g;
+  el("circle", {cx: 1710, cy: y, r: 16, fill: g.col}); });
+{ const y = (1.58 - 7*.085)*-K, t = el("text", {x: 1660, y, "text-anchor": "end", "dominant-baseline": "central", fill: "#a9c4e8", "font-size": 42}); t.textContent = "across groups";
+  el("line", {x1: 1685, x2: 1735, y1: y, y2: y, stroke: "#a9c4e8", "stroke-width": 8}); }
+[[D.papers.toLocaleString("en"), "papers analysed"], ["2016–2026", "time frame"], [String(D.authors), "authors in 7 groups"]].forEach(([b, c], i) => {
+  const y = (1.18 + i*.17)*K, t = el("text", {x: 1720, y, "text-anchor": "end", fill: "#fff", "font-size": 92, "font-weight": 700}); t.textContent = b;
+  const u = el("text", {x: 1720, y: y + 44, "text-anchor": "end", fill: "#9a9a9a", "font-size": 38}); u.textContent = c; });
+let cur = null;
+function clear() { cur = null; svg.classList.remove("dim"); svg.querySelectorAll(".on,.me").forEach(e => e.classList.remove("on", "me"));
+  info.textContent = "Tap a name to see that author's co-authors."; }
+function pick(id) {
+  if (cur === id) return clear();
+  clear(); cur = id; svg.classList.add("dim");
+  const n = node[id]; nEl[id].classList.add("on", "me");
+  let within = 0, across = 0;
+  for (const [p, o] of byNode[id] || []) { p.classList.add("on"); nEl[o].classList.add("on"); node[o].group === n.group ? within++ : across++; }
+  info.textContent = `${n.name} (${n.group}, ${n.papers} papers): ${within} co-authors in ${n.group}, ${across} in other groups shown.`;
+}
+// a tap picks the name nearest the tap (names are only a few pixels apart on a phone); a tap away from the ring clears
+svg.addEventListener("click", ev => {
+  const m = svg.getScreenCTM().inverse(), q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m);
+  const r = Math.hypot(q.x, q.y)/K, d = ((Math.atan2(-q.y, q.x)*180/Math.PI) % 360 + 360) % 360;
+  if (r < 0.93 || r > 1.45) return clear();
+  let best = null, bd = 99;
+  for (const n of D.nodes) { const dd = Math.abs(((n.deg - d) % 360 + 540) % 360 - 180); if (dd < bd) { bd = dd; best = n.id; } }
+  bd < 1.2 ? pick(best) : clear();
+});
+const find = document.getElementById("find"), byLabel = {};
+document.getElementById("names").innerHTML = D.nodes.map(n => { byLabel[n.name] = n.id; return `<option value="${n.name.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";")}">`; }).join("");
+find.addEventListener("change", () => { const id = byLabel[find.value]; if (id) { cur = null; pick(id); } });
+document.getElementById("clear").addEventListener("click", clear);
+let z = 1; const zoom = f => { z = Math.min(4, Math.max(1, z*f)); svg.style.width = (z*100) + "%"; };
+document.getElementById("zin").addEventListener("click", () => zoom(1.5));
+document.getElementById("zout").addEventListener("click", () => zoom(1/1.5));
+}
+</script>
+</body></html>
