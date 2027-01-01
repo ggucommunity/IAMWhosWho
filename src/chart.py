@@ -54,8 +54,8 @@ def short(full):
 for a in shown:
     g = member[a]; t = ang[a]; p = pos[a]*1.04
     ax.scatter(*p, s=3+9*min(cnt[a][g], 40)/40, c=COL[g], zorder=4, linewidths=0)
-    d = math.degrees(t) % 360  # one direction all the way round: text runs outward, upside down on the left
-    ax.text(*(pos[a]*1.075), short(name[a]), rotation=d, rotation_mode="anchor", ha="left", va="center", fontsize=3.6*FS/24, color="#c8c8c8", zorder=5)
+    d = math.degrees(t) % 360; left = 90 < d < 270  # left half turned 180 degrees so no name is upside down
+    ax.text(*(pos[a]*1.075), short(name[a]), rotation=d+180 if left else d, rotation_mode="anchor", ha="right" if left else "left", va="center", fontsize=3.6*FS/24, color="#c8c8c8", zorder=5)
 for i, g in enumerate(ORDER):
     y = 1.58 - i*0.085
     ax.text(1.66, y, g, ha="right", va="center", fontsize=7, color=COL[g], fontweight="bold")

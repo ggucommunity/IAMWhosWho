@@ -64,7 +64,8 @@ for (const n of D.nodes) {
   const g = el("g", {class: "n", tabindex: 0, role: "button", "aria-label": n.name}, gN);
   const [dx, dy] = P(n.x*1.04, n.y*1.04), [tx, ty] = P(n.x*1.075, n.y*1.075);
   el("circle", {cx: dx, cy: dy, r: 6+8*Math.min(n.papers, 40)/40, fill: col[n.group]}, g);
-  const t = el("text", {x: tx, y: ty, "font-size": D.fs, transform: `rotate(${-n.deg} ${tx} ${ty})`}, g); t.textContent = n.label;
+  const left = n.deg > 90 && n.deg < 270;  // left half turned 180 degrees and anchored at the ring, so no name is upside down
+  const t = el("text", {x: tx, y: ty, "font-size": D.fs, "text-anchor": left ? "end" : "start", transform: `rotate(${left ? 180 - n.deg : -n.deg} ${tx} ${ty})`}, g); t.textContent = n.label;
   g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(n.id); } });
   nEl[n.id] = g;
 }
